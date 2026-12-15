@@ -105,4 +105,4 @@ AI 的角色設定在 `agent/agent.py` 最上面的 `PERSONA_INSTRUCTIONS` 字�
 
 ## 授權與來源
 
-本專案以 MIT 授權釋出（見 [LICENSE](LICENSE)）。原始程式碼來自 LiveKit 的 [gemini-live-quickstart](https://github.com/livekit-examples/gemini-live-quickstart)，前端源自 [agent-starter-react](https://github.com/livekit-examples/agent-starter-react)。
+本專案以 MIT 授權釋出（見 [LICENSE](LICENSE)）。原始程式碼來自 LiveKit 的 [gemini-live-quickstart](https://github.com/livekit-examples/gemini-live-quickstart)，前端源自 [agent-starter-react](https://github.com/livekit-examples/agent-starter-react)，兩者都採用 MIT 授權；原範例的授權條款見 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)。

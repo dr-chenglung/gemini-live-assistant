@@ -105,4 +105,4 @@ The AI's role is the `PERSONA_INSTRUCTIONS` text at the top of `agent/agent.py`.
 
 ## License and credits
 
-This project uses the MIT License (see [LICENSE](LICENSE)). The original code comes from LiveKit's [gemini-live-quickstart](https://github.com/livekit-examples/gemini-live-quickstart). The frontend comes from [agent-starter-react](https://github.com/livekit-examples/agent-starter-react).
+This project uses the MIT License (see [LICENSE](LICENSE)). The original code comes from LiveKit's [gemini-live-quickstart](https://github.com/livekit-examples/gemini-live-quickstart). The frontend comes from [agent-starter-react](https://github.com/livekit-examples/agent-starter-react). Both use the MIT License, and the original license is in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
