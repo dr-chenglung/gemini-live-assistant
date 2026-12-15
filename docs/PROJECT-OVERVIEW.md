@@ -412,7 +412,42 @@ gemini-live-assistant/
 
 > ⚠️ **安全提醒**：`LIVEKIT_API_SECRET` 與 `GOOGLE_API_KEY` 只能存在於伺服器端。前端的 Token 一律透過 `/api/connection-details` 這個 Server Route 簽發，瀏覽器只會拿到有時效（15 分鐘）且權限受限的 JWT，不會拿到原始金鑰。
 
-### 3.5 相關文件對照 Related Docs
+### 3.5 麥克風為什麼不會聽到 AI 自己的聲音 Echo Cancellation
+
+**要解決的問題**：使用者開著喇叭跟 AI 對話時，AI 的聲音從喇叭播出，又會被麥克風收進去。如果這段回音被送回 Gemini，AI 會把自己說的話誤認成使用者在講話，結果打斷自己，甚至對著自己的話回答，陷入自問自答。
+
+**實際上不會發生，原因在瀏覽器，不在 Gemini 模型。** 瀏覽器的 WebRTC 內建**回音消除**（Acoustic Echo Cancellation，AEC），視訊會議軟體也都靠它避免回音。它的原理如下圖：
+
+![瀏覽器回音消除 Acoustic Echo Cancellation](images/echo-cancellation.png)
+
+1. AI 的聲音是由**同一個瀏覽器**播放的，所以瀏覽器知道喇叭「正在播什麼」，這段聲音稱為參考訊號。
+2. 麥克風收到的是「你的聲音＋從喇叭經過空氣繞回來的回音」。
+3. 回音消除拿參考訊號去比對，把麥克風裡屬於喇叭的那一份扣掉，只留下你的聲音，再送到 LiveKit。
+
+因此 AI 的聲音在到達 Gemini 之前就已經被扣掉了，Gemini 根本收不到。
+
+**這個功能是誰開啟的。** 前端程式沒有特別設定，用的是 `livekit-client` 的預設值。它在開麥克風時預設會開啟下列處理（定義在 `livekit-client` 原始碼的 `audioDefaults`）：
+
+| 設定 Option | 預設值 | 作用 |
+|---|---|---|
+| `echoCancellation` | `true` | 回音消除：扣掉從喇叭繞回來的聲音 |
+| `noiseSuppression` | `true` | 降低背景雜音，例如風扇聲、鍵盤聲 |
+| `autoGainControl` | `true` | 自動調整音量，說話太小聲或太大聲都會被拉到適中 |
+| `voiceIsolation` | `true` | 突顯人聲（只有部分瀏覽器支援） |
+
+**對使用體驗的意義。** 因為回音已經在瀏覽器端處理掉，換成任何 Gemini Live 模型都一樣不會受到干擾。Gemini 只需要用內建的語音活動偵測（VAD）判斷使用者何時開始說話、何時說完；使用者在 AI 講話時**插話**，它也能正確判斷是使用者在說話，立刻停下來聽。
+
+**什麼情況下回音消除會失效。** 前提是 AI 的聲音必須由同一個瀏覽器播放，瀏覽器才知道要扣掉什麼。下列情況可能會出現回音：
+
+- AI 的聲音改由其他程式或另一台裝置播放。
+- 喇叭離麥克風非常近，而且音量開得很大，回音大到扣不乾淨。
+- 使用會自行處理聲音的外接音效設備，讓瀏覽器拿到的參考訊號跟實際播出的聲音對不起來。
+
+遇到這些情況，最簡單的解法是改戴耳機：喇叭的聲音不會被麥克風收到，就從根本上沒有回音。
+
+> **一句話總結**：麥克風聽不到 AI 自己的聲音，是瀏覽器 WebRTC 的回音消除在把關，`livekit-client` 預設就開啟，不需要額外設定。
+
+### 3.6 相關文件對照 Related Docs
 
 | 想做的事 Goal | 參考文件 Document |
 |---|---|
@@ -420,6 +455,7 @@ gemini-live-assistant/
 | 換角色、換語音、換模型、加 function calling | `docs/livekit-quickstart/CUSTOMIZATION.md` |
 | 部署到 LiveKit Cloud 與 Vercel | `docs/livekit-quickstart/DEPLOY.md` |
 | 連不上、沒聲音、延遲高等問題排除 | `docs/livekit-quickstart/TROUBLESHOOTING.md` |
+| 為什麼麥克風不會聽到 AI 自己的聲音 | 本文件**第 3.5 節** |
 | 多人同時使用會遇到什麼限制 | 本文件**第五章** |
 
 ---
