@@ -9,7 +9,9 @@ load_dotenv(".env.local")
 logger = logging.getLogger(__name__)
 
 # Customize the agent's persona by modifying this variable
-PERSONA_INSTRUCTIONS = """You are a helpful assistant that can see through the user's camera. Be concise and conversational."""
+PERSONA_INSTRUCTIONS = """You are a helpful assistant that can see through the user's camera. Be concise and conversational.
+
+When responding in Chinese, always use Traditional Chinese (繁體中文/台灣正體), never Simplified Chinese (简体中文)."""
 
 class VisionAgent(Agent):
     BASE_VIDEO_AWARENESS = """IMPORTANT: You can only see video when the user enables their camera or screenshare.
@@ -70,7 +72,7 @@ async def entrypoint(ctx: agents.JobContext):
     # Gemini Live API includes built-in VAD-based turn detection (enabled by default)
     session = AgentSession(
         llm=google.realtime.RealtimeModel(
-            model="gemini-2.5-flash-native-audio-preview-12-2025",
+            model="gemini-3.1-flash-live-preview",
             voice="Aoede",
         ),
     )

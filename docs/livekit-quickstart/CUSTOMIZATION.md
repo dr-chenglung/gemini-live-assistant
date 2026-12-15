@@ -297,11 +297,29 @@ Modify the `voice` parameter in the `RealtimeModel`:
 ```python
 session = AgentSession(
     llm=google.realtime.RealtimeModel(
-        model="gemini-2.5-flash-native-audio-preview-12-2025",
-        voice="Aoede",  # Options: Aoede, Charon, Fenrir, Kore, Puck
+        model="gemini-3.1-flash-live-preview",
+        voice="Aoede",
     ),
 )
 ```
+
+**Available voices** (30 total, from `livekit.plugins.google.realtime.api_proto.Voice`):
+
+| Voice | Style | Voice | Style | Voice | Style |
+|---|---|---|---|---|---|
+| Achernar | Soft | Fenrir | Excitable | Sadachbia | Lively |
+| Achird | Friendly | Gacrux | Mature | Sadaltager | Knowledgeable |
+| Algenib | Gravelly | Iapetus | Clear | Schedar | Even |
+| Algieba | Smooth | Kore | Firm | Sulafat | Warm |
+| Alnilam | Firm | Laomedeia | Upbeat | Umbriel | Easy-going |
+| Aoede | Breezy | Leda | Youthful | Vindemiatrix | Gentle |
+| Autonoe | Bright | Orus | Firm | Zephyr | Bright |
+| Callirrhoe | Easy-going | Pulcherrima | Forward | Zubenelgenubi | Casual |
+| Charon | Informative | Puck | Upbeat | | |
+| Despina | Smooth | Rasalgethi | Informative | | |
+| Enceladus | Breathy | Erinome | Clear | | |
+
+**Note on gender**: Google's official docs describe each voice only by style/tone (as above), not by gender. To hear what each voice actually sounds like before picking one, use the live demo in [Google AI Studio](https://aistudio.google.com/app/live) — you can switch voices there and listen in real time.
 
 ### Enable proactive responses
 

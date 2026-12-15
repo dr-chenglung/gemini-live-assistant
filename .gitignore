@@ -45,3 +45,8 @@ Thumbs.db
 .env
 .env.local
 .env.*.local
+
+.run-pids.txt
+
+# Personal dev notes (not published)
+docs/superpowers/

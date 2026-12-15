@@ -1,143 +1,108 @@
-# Gemini LiveKit Quickstart
+# Gemini Live 語音視覺助理 Gemini Live Assistant
 
-A starter kit for building voice and vision agents with Gemini Live API and LiveKit. Get from zero to a working multimodal agent in under 10 minutes.
+[English](README.en.md) | 中文
 
-## Install the LiveKit MCP server
+這是一個**即時語音＋視覺的 AI 助理**：打開網頁、按下開始，就能用麥克風直接跟 AI 說話，AI 也會用聲音回答。打開鏡頭或分享螢幕之後，AI 還能「看到」畫面，針對你給它看的東西回應。
 
-**This is important.** Before you start building, install the LiveKit MCP (Model Context Protocol) server in your IDE. This gives your AI coding assistant direct access to LiveKit documentation so it can help you customize and develop your app with accurate, current information.
+本專案以 LiveKit 官方範例 [gemini-live-quickstart](https://github.com/livekit-examples/gemini-live-quickstart) 為基礎修改而成，主要差異如下：
 
-The MCP server includes tools that let your AI assistant browse and search the docs site as you code.
+- 模型改用 `gemini-3.1-flash-live-preview`。
+- AI 說中文時一律使用繁體中文。
+- `livekit-agents` 升級到 1.6 版。
+- 加上 Windows 的一鍵啟動／停止腳本（`start.bat`、`stop.bat`）。
+- 加上中文的專案總覽文件 [docs/PROJECT-OVERVIEW.md](docs/PROJECT-OVERVIEW.md)，說明架構、API 金鑰、角色設計與多人使用的限制。
 
-### Installation by IDE
+## 系統架構
 
-**Cursor**
+![系統架構圖](docs/images/architecture.png)
 
-Click this button to install:
+整個系統分成四個部分：
 
-[![Install MCP Server in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en-US/install-mcp?name=livekit-docs&config=eyJ1cmwiOiJodHRwczovL2RvY3MubGl2ZWtpdC5pby9tY3AifQ%3D%3D)
+| 部分 | 技術 | 負責的工作 |
+|---|---|---|
+| 前端網站 | Next.js 15 + React 19 | 顯示畫面，並在伺服器端簽發 LiveKit 的連線憑證（token） |
+| 媒體伺服器 | LiveKit Cloud | 負責 WebRTC 即時音視訊連線，在使用者和 AI 之間轉送聲音與影像 |
+| AI Agent | Python + LiveKit Agents 1.6 | 加入通話房間，把使用者的聲音與影像送給 Gemini，再把回答播回去 |
+| 大型語言模型 | Gemini Live API | 即時聽懂語音、看懂影像，直接用語音回答 |
 
-Or add it manually to your MCP settings:
+## 需要準備的東西
 
-```json
-{
-  "livekit-docs": {
-    "url": "https://docs.livekit.io/mcp"
-  }
-}
-```
+**帳號與金鑰**：
 
-**Claude Code**
+- [LiveKit Cloud](https://cloud.livekit.io) 帳號（免費方案即可），取得 `LIVEKIT_URL`、`LIVEKIT_API_KEY`、`LIVEKIT_API_SECRET`。
+- [Google AI Studio](https://aistudio.google.com/apikey) 的 Gemini API 金鑰（`GOOGLE_API_KEY`）。
 
-```bash
-claude mcp add --transport http livekit-docs https://docs.livekit.io/mcp
-```
+**要先安裝的工具**（以 Windows 為例）：
 
-**Codex**
+| 工具 | 用途 | 安裝方式 |
+|---|---|---|
+| uv | Python 套件管理工具，會自動下載 Python 3.11 並建立虛擬環境 | `winget install astral-sh.uv` |
+| Node.js 18 以上 | 執行前端網站 | `winget install OpenJS.NodeJS.LTS` |
+| pnpm | 前端的套件管理工具 | `npm install -g pnpm` |
+| LiveKit CLI（選用） | 可以用 `lk app env -w` 自動寫入 LiveKit 金鑰 | `winget install LiveKit.LiveKitCLI` |
 
-```bash
-codex mcp add --url https://docs.livekit.io/mcp livekit-docs
-```
+## 安裝
 
-**Gemini CLI**
+1. 下載程式碼：
 
-```bash
-gemini mcp add --transport http livekit-docs https://docs.livekit.io/mcp
-```
-
-**Other IDEs**
-
-Add this URL to your MCP client. Set the transport to `http` or "Streamable HTTP" if prompted:
-
-```
-https://docs.livekit.io/mcp
-```
-
-## Prerequisites
-
-- Python 3.10+ (but < 3.14)
-- Node.js 18+
-- LiveKit CLI installed:
-  - macOS: `brew install livekit-cli`
-  - Linux: `curl -sSL https://get.livekit.io/cli | bash`
-  - Windows: `winget install LiveKit.LiveKitCLI`
-- LiveKit Cloud account
-- Google API key for Gemini
-
-## Quick Start
-
-1. Clone this repository:
    ```bash
-   git clone https://github.com/livekit-examples/gemini-live-quickstart.git
-   cd gemini-livekit-quickstart
+   git clone https://github.com/dr-chenglung/gemini-live-assistant.git
+   cd gemini-live-assistant
    ```
 
-2. Set up the agent:
+2. 安裝 AI Agent 的套件。`uv sync` 會照 `uv.lock` 鎖定的版本安裝，主要套件是 `livekit-agents[google,images]` 和 `python-dotenv`：
+
    ```bash
    cd agent
    uv sync
    cp .env.example .env.local
-   # Edit .env.local with your API keys
    ```
 
-3. Set up the frontend:
+   接著編輯 `agent/.env.local`，填入 `LIVEKIT_URL`、`LIVEKIT_API_KEY`、`LIVEKIT_API_SECRET`、`GOOGLE_API_KEY`。
+
+3. 安裝前端網站的套件：
+
    ```bash
    cd ../frontend
    pnpm install
    cp .env.example .env.local
-   # Edit .env.local with your LiveKit credentials
    ```
 
-4. Configure environment variables (optional - you can also edit .env.local files directly):
-   ```bash
-   # In the agent directory
-   cd ../agent
-   lk app env -w
-   
-   # In the frontend directory
-   cd ../frontend
-   lk app env -w
-   ```
+   接著編輯 `frontend/.env.local`，填入同一組 `LIVEKIT_URL`、`LIVEKIT_API_KEY`、`LIVEKIT_API_SECRET`。
 
-5. Run the agent:
-   ```bash
-   cd agent
-   uv run agent.py dev
-   ```
+## 執行
 
-6. Run the frontend (in a new terminal):
-   ```bash
-   cd frontend
-   pnpm dev
-   ```
+**Windows**：在專案根目錄雙擊 `start.bat`。它會開兩個視窗，分別執行 AI Agent 和前端網站，等網站準備好之後自動打開 <http://localhost:3000>。要結束時執行 `stop.bat`。
 
-## What you should see
-
-Open `http://localhost:3000` in your browser. You'll see a control bar with microphone and camera buttons. Click "Start" to begin a session. The agent will greet you and ask what you'd like it to watch and comment on. Enable your camera to let the agent see what you're showing it.
-
-## Try the sports commentator example
-
-Want to see a pre-configured agent in action? This repo includes a `sports-commentator` branch with a sports commentary agent ready to go. Switch to that branch to try an agent that provides live commentary on sports or activities you show it through your camera.
+**其他系統**：開兩個終端機，分別執行：
 
 ```bash
-git checkout sports-commentator
+# 終端機 A：AI Agent
+cd agent
+uv run agent.py dev
 ```
 
-Then follow the same setup and run steps above.
+```bash
+# 終端機 B：前端網站
+cd frontend
+pnpm dev
+```
 
-## Customization
+然後用瀏覽器打開 <http://localhost:3000>，按下開始就可以對 AI 說話。畫面下方的控制列可以開關麥克風、鏡頭和螢幕分享。
 
-See [docs/CUSTOMIZATION.md](docs/CUSTOMIZATION.md) for how to:
-- Change the agent's persona
-- Add function calling
-- Adjust video settings
-- Swap voice or model
+> 前端固定使用 3000 埠。如果 3000 埠已經被其他程式占用，`start.bat` 會停下來並提示你先關掉那個程式。
 
-## Troubleshooting
+## 改變 AI 的角色
 
-See [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) for common issues and solutions.
+AI 的角色設定在 `agent/agent.py` 最上面的 `PERSONA_INSTRUCTIONS` 字串。只要改寫這段文字，就能把它變成英文老師、健身教練或賽事講評員。
 
-## Learn more
+## 文件
 
-- [LiveKit Agents Documentation](https://docs.livekit.io/agents/)
-- [Gemini Live API Documentation](https://ai.google.dev/gemini-api/docs/live)
-- [LiveKit Frontend SDKs](https://docs.livekit.io/client-sdk-js/)
+| 文件 | 內容 |
+|---|---|
+| [docs/PROJECT-OVERVIEW.md](docs/PROJECT-OVERVIEW.md) | 專案總覽（中文）：Gemini Live 與 Live Translate 的差別、架構、API 金鑰、角色設計與防護、多人同時使用的限制 |
+| [docs/livekit-quickstart/](docs/livekit-quickstart/) | LiveKit 官方範例原有的英文文件：[架構](docs/livekit-quickstart/ARCHITECTURE.md)、[客製化](docs/livekit-quickstart/CUSTOMIZATION.md)、[部署](docs/livekit-quickstart/DEPLOY.md)、[問題排除](docs/livekit-quickstart/TROUBLESHOOTING.md) |
+
+## 授權與來源
+
+本專案以 MIT 授權釋出（見 [LICENSE](LICENSE)）。原始程式碼來自 LiveKit 的 [gemini-live-quickstart](https://github.com/livekit-examples/gemini-live-quickstart)，前端源自 [agent-starter-react](https://github.com/livekit-examples/agent-starter-react)。
