@@ -1,4 +1,5 @@
 import logging
+import os
 from dotenv import load_dotenv
 from livekit import agents, rtc
 from livekit.agents import AgentServer, AgentSession, Agent, room_io
@@ -7,6 +8,10 @@ from livekit.plugins import google
 load_dotenv(".env.local")
 
 logger = logging.getLogger(__name__)
+
+# Gemini Live model. Set GEMINI_LIVE_MODEL in .env.local to try another one,
+# for example gemini-3.8-live or gemini-3.1-flash-live-preview.
+GEMINI_LIVE_MODEL = os.getenv("GEMINI_LIVE_MODEL", "gemini-4-live")
 
 # Customize the agent's persona by modifying this variable
 PERSONA_INSTRUCTIONS = """You are a helpful assistant that can see through the user's camera. Be concise and conversational.
@@ -72,7 +77,7 @@ async def entrypoint(ctx: agents.JobContext):
     # Gemini Live API includes built-in VAD-based turn detection (enabled by default)
     session = AgentSession(
         llm=google.realtime.RealtimeModel(
-            model="gemini-3.1-flash-live-preview",
+            model=GEMINI_LIVE_MODEL,
             voice="Aoede",
         ),
     )

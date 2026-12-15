@@ -6,7 +6,7 @@ This is a **real-time voice and vision AI assistant**. You open a web page, pres
 
 This project is based on the LiveKit example [gemini-live-quickstart](https://github.com/livekit-examples/gemini-live-quickstart). The main changes are:
 
-- The model is `gemini-3.1-flash-live-preview`.
+- The model is `gemini-4-live` (Gemini 4 Live). To use another model, add one line `GEMINI_LIVE_MODEL=<model name>` to `agent/.env.local`, for example `gemini-3.8-live`.
 - When the AI speaks Chinese, it always uses Traditional Chinese.
 - `livekit-agents` is updated to version 1.6.
 - There are one-click start and stop scripts for Windows (`start.bat`, `stop.bat`).

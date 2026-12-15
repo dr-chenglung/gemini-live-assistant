@@ -6,7 +6,7 @@
 
 本專案以 LiveKit 官方範例 [gemini-live-quickstart](https://github.com/livekit-examples/gemini-live-quickstart) 為基礎修改而成，主要差異如下：
 
-- 模型改用 `gemini-3.1-flash-live-preview`。
+- 模型改用 `gemini-4-live`（Gemini 4 Live）。想換別的模型，在 `agent/.env.local` 加一行 `GEMINI_LIVE_MODEL=模型名稱` 即可，例如 `gemini-3.8-live`。
 - AI 說中文時一律使用繁體中文。
 - `livekit-agents` 升級到 1.6 版。
 - 加上 Windows 的一鍵啟動／停止腳本（`start.bat`、`stop.bat`）。
